@@ -15,7 +15,7 @@ async function setUser(u){
   me=u||null;prof=null;
   if(me){const{data}=await SB.from('profiles').select('*').eq('id',me.id).single();prof=data}
   if(me&&prof){const a=accts();if(a[me.id]){a[me.id].name=prof.name;a[me.id].avatar=prof.avatar_url;putAccts(a)}}
-  refreshNotif();refreshChatBadge();
+  drawHdr();refreshNotif();refreshChatBadge();
 }
 async function load(){
   const[c,p,b,si,pm,rt,pr]=await Promise.all([
@@ -43,7 +43,7 @@ async function init(){
   render();
 }
 async function render(){
-  clearInterval(chatT);closeM();
+  clearInterval(chatT);closeM();drawHdr();
   document.body.classList.toggle('inchat',tab=='chat'&&!!chatTo);
   const sb=$('#sbtn');if(sb)sb.style.display=tab=='home'?'':'none';
   if(tab!='home')$('#sp').classList.remove('open');
@@ -79,14 +79,17 @@ function home(){
 
 function openP(id){
   const p=prods.find(x=>x.id==id),sl=sellers[p.seller_id];
-  modal(`<img src="${esc(safeUrl(p.image_url))}" alt="" onerror="this.remove()"><h3>${esc(p.name)}</h3><p>${priceH(p)}</p><small>${p.kind=='joki'?'Joki · Kuota ':'Stok '}${p.stock} · ${starsH(prating[p.id])}</small>${p.kind=='joki'?`<div class="mut" style="margin:8px 0">Estimasi: <b>${esc(p.eta||'-')}</b>${p.terms?`<br>Syarat: ${esc(p.terms)}`:''}</div><small style="margin-bottom:6px">Joki biasanya butuh akses login akun. Banyak game melarang berbagi akun dan akun bisa terkena sanksi. Disarankan mengganti password setelah selesai.</small>`:''}${p.description?`<p style="margin:10px 0">${esc(p.description)}</p>`:''}${p.seller_id?`<div class="who sel" style="cursor:pointer" onclick="sellerProfile('${p.seller_id}')">${av(sl)}<div><b>${esc(sl?.name||'Penjual')}</b><small>Penjual · ${starsH(ratings[p.seller_id])}</small></div></div>`:''}<button class="btn" onclick="buy(${p.id})">${p.kind=='joki'?'Pesan joki':'Beli sekarang'}</button>${p.seller_id&&p.seller_id!=me?.id?`<button class="btn alt" onclick="openChat('${p.seller_id}')">Chat penjual</button>`:''}`+manage(p));
+  const mn=p.min_qty||1;bq={id:p.id,min:mn,max:p.kind=='joki'?999999:Math.max(p.stock,mn),n:mn};
+  setTimeout(()=>chQty(0),0);
+  modal(`<img src="${esc(safeUrl(p.image_url))}" alt="" onerror="this.remove()"><h3>${esc(p.name)}</h3><p>${priceH(p)}</p><small>${p.kind=='joki'?'Joki · Kuota ':'Stok '}${p.stock}${mn>1?' · Minimal pesan '+mn:''} · ${starsH(prating[p.id])}</small>${p.kind=='joki'?`<div class="mut" style="margin:8px 0">Estimasi: <b>${esc(p.eta||'-')}</b>${p.terms?`<br>Syarat: ${esc(p.terms)}`:''}</div><small style="margin-bottom:6px">Joki biasanya butuh akses login akun. Banyak game melarang berbagi akun dan akun bisa terkena sanksi. Disarankan mengganti password setelah selesai.</small>`:''}${p.description?`<p style="margin:10px 0">${esc(p.description)}</p>`:''}${p.seller_id?`<div class="who sel" style="cursor:pointer" onclick="sellerProfile('${p.seller_id}')">${av(sl)}<div><b>${esc(sl?.name||'Penjual')}</b><small>Penjual · ${starsH(ratings[p.seller_id])}</small></div></div>`:''}<div class="buyrow"><div class="qty"><button onclick="chQty(-1)" aria-label="Kurangi">−</button><b id="qn">${bq.n}</b><button onclick="chQty(1)" aria-label="Tambah">+</button></div><button class="btn" onclick="buy(${p.id})">${p.kind=='joki'?'Pesan joki':'Beli sekarang'}</button></div><small id="qt"></small>${p.seller_id&&p.seller_id!=me?.id?`<button class="btn alt" onclick="openChat('${p.seller_id}')">Chat penjual</button>`:''}`+manage(p));
 }
 async function buy(id){
   if(!me){modal(`<h3>Login diperlukan</h3><p style="margin:8px 0">Untuk membeli, kamu harus masuk jika sudah punya akun. Jika belum punya akun, silakan daftar atau buat akun dulu.</p><button class="btn" onclick="authMode='masuk';go('akun')">Masuk</button><button class="btn alt" onclick="authMode='daftar';go('akun')">Daftar</button>`);return}
   const p=prods.find(x=>x.id==id);
   if(p.stock<1)return toast('Stok habis');
+  if(p.kind!='joki'&&bq.n>p.stock)return toast('Jumlah melebihi stok');
   if(window._b)return;window._b=true;setTimeout(()=>{window._b=false},3000);
-  const{data,error}=await SB.from('orders').insert({buyer_id:me.id,product_id:p.id}).select().single();
+  const{data,error}=await SB.from('orders').insert({buyer_id:me.id,product_id:p.id,qty:bq.id==p.id?bq.n:1}).select().single();
   if(error)return toast(error.message);
   toast('Pesanan dibuat');payPop(p,data);
 }
@@ -109,7 +112,7 @@ async function trx(){
   const l=orders.filter(o=>o.kind==tk&&(tf=='all'||o.status==tf));
   const seg=`<div class="seg"><button class="${tk=='item'?'on':''}" onclick="tk='item';tf='all';render()">Item game</button><button class="${tk=='joki'?'on':''}" onclick="tk='joki';tf='all';render()">Joki</button></div>`;
   const chips=opts.map(([k,v])=>`<button class="chip ${tf==k?'on':''}" onclick="tf='${k}';render()">${v}</button>`).join('');
-  return seg+`<div class="chips">${chips}</div>`+(l.map(o=>`<div class="row" onclick="${o.kind=='joki'?`jid=${o.id};render()`:`openO(${o.id})`}"><img src="${esc(safeUrl(o.products?.image_url))}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(o.products?.name||'Item dihapus')}</b><small>${rp(o.amount)} · ${stLabel(o)} · ${o.buyer_id==me.id?'Beli':'Jual'}</small></div></div>`).join('')||empty('Belum ada transaksi di status ini.'));
+  return seg+`<div class="chips">${chips}</div>`+(l.map(o=>`<div class="row" onclick="${o.kind=='joki'?`jid=${o.id};render()`:`openO(${o.id})`}"><img src="${esc(safeUrl(o.products?.image_url))}" alt="" onerror="this.style.visibility='hidden'"><div><b>${esc(o.products?.name||'Item dihapus')}</b><small>${rp(o.amount)}${o.qty>1?' · x'+o.qty:''} · ${stLabel(o)} · ${o.buyer_id==me.id?'Beli':'Jual'}</small></div></div>`).join('')||empty('Belum ada transaksi di status ini.'));
 }
 function hintO(o,b){
   const m={pending:b?'Bayar lewat QR, lalu tekan Saya sudah bayar.':'Menunggu pembeli membayar.',sent:b?'Menunggu penjual memastikan uang masuk.':'Pembeli sudah membayar. Cek uangmu, lalu tekan Uang sudah diterima.',paid:b?'Penjual sedang menyiapkan pesananmu.':'Kirim pesanan ke pembeli, lalu tekan Pesanan sudah dikirim.',shipped:b?'Periksa pesananmu, lalu tekan Pesanan diterima.':'Menunggu pembeli menerima pesanan.',done:'Transaksi selesai.',dispute:'Laporan sedang ditinjau admin.',cancelled:'Pesanan dibatalkan.'};
@@ -222,7 +225,7 @@ async function akun(){
   return h;
 }
 const catForm=()=>`<h3>Tambah kategori</h3><input id="cn" placeholder="Nama kategori atau game"><select id="cp"><option value="">Kategori utama (tanpa induk)</option>${cats.map(c=>`<option value="${c.id}">Di dalam ${esc(path(c))}</option>`).join('')}</select><label class="btn alt">Pilih gambar kategori<input type="file" accept="image/*" onchange="upImg(this,'ci')" hidden></label><input id="ci" placeholder="Link gambar (terisi otomatis)"><button class="btn" onclick="addCat()">Tambah kategori</button>`;
-const itemForm=()=>`<h3>Tambah item</h3><select id="pc">${cats.map(c=>`<option value="${c.id}">${esc(path(c))}</option>`).join('')}</select><select id="pk" onchange="$('#jk').style.display=this.value=='joki'?'block':'none'"><option value="item">Jenis: Item game</option><option value="joki">Jenis: Joki</option></select><div id="jk" style="display:none"><input id="pe" placeholder="Estimasi pengerjaan, contoh 2-3 hari"><input id="pt" placeholder="Syarat dan kebijakan refund"></div><input id="pn" placeholder="Nama item"><input id="pd" placeholder="Deskripsi item"><input id="pp" type="number" placeholder="Harga (Rp)"><input id="ps" type="number" placeholder="Stok"><label class="btn alt">Pilih foto dari galeri<input id="pf" type="file" accept="image/*" onchange="upImg(this,'pi')" hidden></label><input id="pi" placeholder="Link gambar (terisi otomatis)"><label class="btn alt">Pilih gambar QR pembayaran<input type="file" accept="image/*" onchange="upImg(this,'pq')" hidden></label><input id="pq" placeholder="Link QR pembayaran (terisi otomatis)"><button class="btn" onclick="addProd()">Simpan item</button>`;
+const itemForm=()=>`<h3>Tambah item</h3><select id="pc">${cats.map(c=>`<option value="${c.id}">${esc(path(c))}</option>`).join('')}</select><select id="pk" onchange="$('#jk').style.display=this.value=='joki'?'block':'none'"><option value="item">Jenis: Item game</option><option value="joki">Jenis: Joki</option></select><div id="jk" style="display:none"><input id="pe" placeholder="Estimasi pengerjaan, contoh 2-3 hari"><input id="pt" placeholder="Syarat dan kebijakan refund"></div><input id="pn" placeholder="Nama item"><input id="pd" placeholder="Deskripsi item"><input id="pp" type="number" placeholder="Harga (Rp)"><input id="ps" type="number" placeholder="Stok atau kuota"><input id="pmq" type="number" min="1" placeholder="Minimal beli (kosong = 1)"><label class="btn alt">Pilih foto dari galeri<input id="pf" type="file" accept="image/*" onchange="upImg(this,'pi')" hidden></label><input id="pi" placeholder="Link gambar (terisi otomatis)"><label class="btn alt">Pilih gambar QR pembayaran<input type="file" accept="image/*" onchange="upImg(this,'pq')" hidden></label><input id="pq" placeholder="Link QR pembayaran (terisi otomatis)"><button class="btn" onclick="addProd()">Simpan item</button>`;
 async function upImg(el,target){
   const f=el.files[0];if(!f)return;
   if(f.size>5*1024*1024)return toast('Ukuran gambar maksimal 5 MB');
@@ -235,7 +238,7 @@ async function upImg(el,target){
   toast('Gambar terunggah. Lanjut simpan item.');
 }
 const RED='background:#b3261e;color:#fff';
-const manage=p=>(prof&&prof.role!='buyer'&&(prof.role=='admin'||p.seller_id==me?.id))?`<h4>Atur item</h4><input id="en" value="${esc(p.name)}" placeholder="Nama item"><input id="ep" type="number" value="${p.price}" placeholder="Harga"><input id="es" type="number" value="${p.stock}" placeholder="Stok"><input id="edd" value="${esc(p.description||'')}" placeholder="Deskripsi">${p.kind=='joki'?`<input id="eeta" value="${esc(p.eta||'')}" placeholder="Estimasi pengerjaan"><input id="eter" value="${esc(p.terms||'')}" placeholder="Syarat dan kebijakan refund">`:''}<label class="btn alt">Ganti foto<input id="ef" type="file" accept="image/*" onchange="upImg(this,'ei')" hidden></label><input id="ei" value="${esc(safeUrl(p.image_url))}" placeholder="Link gambar"><label class="btn alt">Ganti QR pembayaran<input type="file" accept="image/*" onchange="upImg(this,'eq')" hidden></label><input id="eq" value="${esc(safeUrl(p.payment_qr_url||''))}" placeholder="Link QR pembayaran"><input id="ed" type="number" min="0" max="100" value="${p.discount_percent||0}" placeholder="Diskon item (%)"><button class="btn alt" onclick="editProd(${p.id})">Simpan perubahan</button><button class="btn" style="${RED}" onclick="delProd(${p.id})">Hapus item</button>`:'';
+const manage=p=>(prof&&prof.role!='buyer'&&(prof.role=='admin'||p.seller_id==me?.id))?`<h4>Atur item</h4><input id="en" value="${esc(p.name)}" placeholder="Nama item"><input id="ep" type="number" value="${p.price}" placeholder="Harga"><input id="es" type="number" value="${p.stock}" placeholder="Stok"><input id="emq" type="number" min="1" value="${p.min_qty||1}" placeholder="Minimal beli"><input id="edd" value="${esc(p.description||'')}" placeholder="Deskripsi">${p.kind=='joki'?`<input id="eeta" value="${esc(p.eta||'')}" placeholder="Estimasi pengerjaan"><input id="eter" value="${esc(p.terms||'')}" placeholder="Syarat dan kebijakan refund">`:''}<label class="btn alt">Ganti foto<input id="ef" type="file" accept="image/*" onchange="upImg(this,'ei')" hidden></label><input id="ei" value="${esc(safeUrl(p.image_url))}" placeholder="Link gambar"><label class="btn alt">Ganti QR pembayaran<input type="file" accept="image/*" onchange="upImg(this,'eq')" hidden></label><input id="eq" value="${esc(safeUrl(p.payment_qr_url||''))}" placeholder="Link QR pembayaran"><input id="ed" type="number" min="0" max="100" value="${p.discount_percent||0}" placeholder="Diskon item (%)"><button class="btn alt" onclick="editProd(${p.id})">Simpan perubahan</button><button class="btn" style="${RED}" onclick="delProd(${p.id})">Hapus item</button>`:'';
 const mine=()=>{
   const l=prods.filter(p=>p.seller_id==me.id);
   return `<h3>Item saya</h3><br>`+(l.map(p=>`<div class="uc"><div class="who" onclick="openP(${p.id})" style="cursor:pointer"><img class="av" style="border-radius:10px" src="${esc(safeUrl(p.image_url))}" alt="" onerror="this.style.visibility='hidden'"><div style="flex:1"><b>${esc(p.name)}</b><small>${priceH(p)} · stok ${p.stock}</small></div></div><div class="urow" style="margin-top:8px"><small>Diskon ${disc(p)}%</small><div class="urow"><button class="btn alt" style="${B2}" onclick="stepDisc(${p.id},-10)">−10%</button><button class="btn alt" style="${B2}" onclick="stepDisc(${p.id},10)">+10%</button></div></div><div class="urow" style="margin-top:6px"><button class="btn alt" style="${B2}" onclick="stepDisc(${p.id},0)">Hapus diskon</button><button class="btn" style="${B2};${RED}" onclick="delProd(${p.id})">Hapus item</button></div></div>`).join('')||empty('Belum ada item. Tambah lewat kotak Tambah item.'));
@@ -247,7 +250,7 @@ async function stepDisc(id,d){
   p.discount_percent=v;toast(v?'Diskon '+v+'%':'Diskon dihapus');openBox('mine');
 }
 async function editProd(id){
-  const row={name:$('#en').value.trim(),price:+$('#ep').value,stock:+$('#es').value,image_url:$('#ei').value.trim(),description:$('#edd').value.trim(),payment_qr_url:$('#eq').value.trim()||null};
+  const row={name:$('#en').value.trim(),price:+$('#ep').value,stock:+$('#es').value,min_qty:Math.max(1,Math.floor(+$('#emq').value)||1),image_url:$('#ei').value.trim(),description:$('#edd').value.trim(),payment_qr_url:$('#eq').value.trim()||null};
   if($('#eeta')){row.eta=$('#eeta').value.trim()||null;row.terms=$('#eter').value.trim()||null}
   if($('#ed'))row.discount_percent=Math.min(100,Math.max(0,+$('#ed').value||0));
   if(!row.name||!row.price)return toast('Isi nama dan harga');
@@ -268,7 +271,7 @@ async function addCat(){
   await load();toast('Kategori ditambahkan');render();
 }
 async function addProd(){
-  const row={seller_id:me.id,category_id:+$('#pc').value,name:$('#pn').value.trim(),price:+$('#pp').value,stock:+$('#ps').value,image_url:$('#pi').value.trim(),description:$('#pd').value.trim(),payment_qr_url:$('#pq').value.trim()||null,kind:$('#pk').value,eta:$('#pk').value=='joki'?$('#pe').value.trim()||null:null,terms:$('#pk').value=='joki'?$('#pt').value.trim()||null:null};
+  const row={seller_id:me.id,category_id:+$('#pc').value,name:$('#pn').value.trim(),price:+$('#pp').value,stock:+$('#ps').value,image_url:$('#pi').value.trim(),description:$('#pd').value.trim(),payment_qr_url:$('#pq').value.trim()||null,kind:$('#pk').value,min_qty:Math.max(1,Math.floor(+$('#pmq').value)||1),eta:$('#pk').value=='joki'?$('#pe').value.trim()||null:null,terms:$('#pk').value=='joki'?$('#pt').value.trim()||null:null};
   if(!row.category_id||!row.name||!row.price)return toast('Isi kategori, nama, dan harga');
   if(!row.payment_qr_url)return toast('Upload QR pembayaran dulu');
   if(row.kind=='joki'&&!row.eta)return toast('Isi estimasi pengerjaan joki');
@@ -477,7 +480,7 @@ async function mfaBox(){
 async function mfaStart(){
   const{data:f}=await SB.auth.mfa.listFactors();
   for(const x of (f?.all||[]))if(x.status!=='verified')await SB.auth.mfa.unenroll({factorId:x.id});
-  const{data,error}=await SB.auth.mfa.enroll({factorType:'totp',friendlyName:'Wonka '+Date.now()});
+  const{data,error}=await SB.auth.mfa.enroll({factorType:'totp',friendlyName:'Whale '+Date.now()});
   if(error)return toast(error.message);
   mfaF=data.id;
   modal(`<h3>Aktifkan 2 langkah</h3><small>1. Buka aplikasi autentikator, pilih tambah akun. Scan kode QR ini, atau pilih "masukkan kunci setelan" lalu tempel kode rahasia di bawah.</small><img src="${data.totp.qr_code}" alt="Kode QR" style="background:#fff;max-width:220px;margin:10px auto;display:block"><div class="code" style="font-size:14px;letter-spacing:1px;word-break:break-all">${esc(data.totp.secret)}</div><button class="btn alt" onclick="navigator.clipboard.writeText('${esc(data.totp.secret)}').then(()=>toast('Kode rahasia disalin'))">Salin kode rahasia</button><small>2. Masukkan 6 angka yang tampil di aplikasi.</small><input id="mc" inputmode="numeric" maxlength="6" placeholder="6 angka"><button class="btn" onclick="mfaConfirm()">Aktifkan sekarang</button>`);
@@ -556,6 +559,38 @@ async function savePw(){
   const{error}=await SB.auth.updateUser({password:a});
   if(error)return toast(/reauth/i.test(error.message)?'Demi keamanan, keluar lalu masuk lagi, kemudian coba ganti password.':/same/i.test(error.message)?'Password baru harus berbeda dari yang lama.':error.message);
   closeM();toast('Password berhasil diganti');
+}
+let bq={id:0,min:1,max:1,n:1};
+function chQty(d){
+  const p=prods.find(x=>x.id==bq.id);if(!p)return;
+  bq.n=Math.min(bq.max,Math.max(bq.min,bq.n+d));
+  const n=$('#qn'),t=$('#qt');
+  if(n)n.textContent=bq.n;
+  if(t)t.textContent='Total '+rp(fp(p)*bq.n)+(bq.n>1?' ('+bq.n+' x '+rp(fp(p))+')':'');
+}
+const THEMES=[['Ungu (bawaan)','#7c5cff','#22d3ee'],['Samudra','#2563eb','#38bdf8'],['Hijau','#16a34a','#4ade80'],['Mawar','#db2777','#f9a8d4'],['Oranye','#ea580c','#fbbf24'],['Lembut','#52607a','#9fb3d1']];
+function applyTheme(i){const t=THEMES[i]||THEMES[0],r=document.documentElement.style;r.setProperty('--vio',t[1]);r.setProperty('--cy',t[2])}
+function curTheme(){try{return +(localStorage.getItem('wk_theme')||0)}catch(e){return 0}}
+function setTheme(i){try{localStorage.setItem('wk_theme',i)}catch(e){}applyTheme(i);openMenu()}
+function openMenu(){
+  const cur=curTheme();
+  modal(`<h3>Pengaturan</h3><h4>Warna website</h4><small>Pilih warna utama. Hanya sebagian warna yang berubah.</small><div class="sw">${THEMES.map((t,i)=>`<button class="swb ${i==cur?'on':''}" onclick="setTheme(${i})"><i style="background:${t[1]}"></i><i style="background:${t[2]}"></i><span>${t[0]}</span></button>`).join('')}</div>`);
+}
+const USER_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>';
+function drawHdr(){const e=$('#hav');if(e)e.innerHTML=me&&prof?av(prof):USER_ICON}
+function acctPop(){
+  if(!me){modal(`<h3>Akun</h3><small>Masuk atau daftar untuk berbelanja.</small><button class="btn" onclick="authMode='masuk';go('akun')">Login</button><button class="btn alt" onclick="authMode='daftar';go('akun')">Sign Up</button>${savedRows()}`);return}
+  modal(`<div class="who">${av(prof)}<div><h3>${esc(prof?.name||'Pengguna')}</h3><small>${esc(me.email)}</small></div></div>${savedRows().replace('Akun tersimpan','Pindah akun')}<button class="btn alt" onclick="adding=true;authMode=null;go('akun')">Tambah akun</button><button class="btn" onclick="go('akun')">Buka halaman akun</button>`);
+}
+function showIntroBtns(){
+  const has=me||Object.keys(accts()).length;
+  $('#ibtn').innerHTML=`<button class="btn" onclick="closeIntro()">Open Store</button>${has?'':`<button class="btn alt" onclick="closeIntro('masuk')">Login</button><button class="btn alt" onclick="closeIntro('daftar')">Sign Up</button>`}`;
+  $('#ibtn').classList.add('show');
+}
+function closeIntro(m){
+  try{sessionStorage.setItem('wk_intro','1')}catch(e){}
+  const e=$('#intro');e.classList.add('out');setTimeout(()=>e.remove(),350);
+  if(m){authMode=m;tab='akun';render()}
 }
 function openChat(sid){
   if(!me){closeM();toast('Masuk dulu untuk chat');return go('akun')}
@@ -659,4 +694,11 @@ setInterval(()=>{
   const w=e.clientWidth,n=(Math.round(e.scrollLeft/w)+1)%banners.length;
   e.scrollTo({left:n*w,behavior:'smooth'});
 },3000);
-init();
+applyTheme(curTheme());
+(function(){
+  let seen;try{seen=sessionStorage.getItem('wk_intro')}catch(e){}
+  if(seen){const e=$('#intro');if(e)e.remove();init();return}
+  $('#intro').hidden=false;
+  const wait=new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?200:2600));
+  Promise.all([init(),wait]).then(showIntroBtns);
+})();

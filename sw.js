@@ -1,5 +1,5 @@
-const C='wonka-v1';
-const SHELL=['/','/index.html','/style.css','/app.js','/supabase.min.js','/manifest.json','/icon-192.png'];
+const C='whale-v1';
+const SHELL=['/','/index.html','/style.css','/app.js','/supabase.min.js','/manifest.json','/icon-192.png','/whale.jpg'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(C).then(c=>Promise.allSettled(SHELL.map(u=>c.add(u)))));
   self.skipWaiting();
