@@ -133,3 +133,7 @@ nav .nb{top:0;right:calc(50% - 26px)}
 #ibtn.show{opacity:1}
 @keyframes fade{to{opacity:1}}
 @media (prefers-reduced-motion:reduce){#iw img{animation:none}.itxt{animation:none;opacity:1}}
+.sheet{overflow-x:hidden}
+.sheet img.av,.row img.av,.who img.av{width:44px;height:44px;max-height:none;margin:0;border-radius:50%;object-fit:cover;flex:0 0 auto}
+.ctop img.av{width:38px;height:38px}
+.ib img.av{width:30px;height:30px}
