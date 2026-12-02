@@ -62,7 +62,7 @@ const card=p=>`<div class="card" onclick="openP(${p.id})"><img src="${esc(safeUr
 const empty=t=>`<p class="mut">${t}</p>`;
 
 function bannerH(){
-  if(!banners.length)return `<div class="banner"><b>Tiket emas minggu ini</b><span>Diskon dan event terbaru tampil di sini.</span></div>`;
+  if(!banners.length)return `<div class="banner"><b>Item game dan joki,<br>aman dan transparan.</b><span>Pantau progres dan bukti langsung di web.</span></div>`;
   return `<div class="bn">${banners.map(b=>`<img src="${esc(safeUrl(b.image_url))}" alt="Banner promo">`).join('')}</div>`;
 }
 function home(){
@@ -568,7 +568,7 @@ function chQty(d){
   if(n)n.textContent=bq.n;
   if(t)t.textContent='Total '+rp(fp(p)*bq.n)+(bq.n>1?' ('+bq.n+' x '+rp(fp(p))+')':'');
 }
-const THEMES=[['Ungu (bawaan)','#7c5cff','#22d3ee'],['Samudra','#2563eb','#38bdf8'],['Hijau','#16a34a','#4ade80'],['Mawar','#db2777','#f9a8d4'],['Oranye','#ea580c','#fbbf24'],['Lembut','#52607a','#9fb3d1']];
+const THEMES=[['Midnight (bawaan)','#fb6f4d','#0294da'],['Ungu','#7c5cff','#22d3ee'],['Samudra','#2563eb','#38bdf8'],['Hijau','#16a34a','#4ade80'],['Mawar','#db2777','#f9a8d4'],['Oranye','#ea580c','#fbbf24'],['Lembut','#52607a','#9fb3d1']];
 function applyTheme(i){const t=THEMES[i]||THEMES[0],r=document.documentElement.style;r.setProperty('--vio',t[1]);r.setProperty('--cy',t[2])}
 function curTheme(){try{return +(localStorage.getItem('wk_theme')||0)}catch(e){return 0}}
 function setTheme(i){try{localStorage.setItem('wk_theme',i)}catch(e){}applyTheme(i);openMenu()}

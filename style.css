@@ -137,3 +137,25 @@ nav .nb{top:0;right:calc(50% - 26px)}
 .sheet img.av,.row img.av,.who img.av{width:44px;height:44px;max-height:none;margin:0;border-radius:50%;object-fit:cover;flex:0 0 auto}
 .ctop img.av{width:38px;height:38px}
 .ib img.av{width:30px;height:30px}
+
+/* ===== Tema Midnight: hitam pekat, biru listrik, oranye ===== */
+:root{--bg:#05060b;--card:#0b0e18;--line:#1c2236;--ink:#f3f5fb;--mut:#8b93ab;--vio:#fb6f4d;--cy:#0294da;--on:#14070a}
+body{background:radial-gradient(ellipse 90% 40% at 50% -8%,rgba(2,148,218,.2),transparent 70%) no-repeat fixed,var(--bg)}
+header{background:rgba(5,6,11,.88);backdrop-filter:blur(10px)}
+.logo,h3,h4,.banner b,.itxt{font-family:Georgia,"Times New Roman",serif}
+.logo{font-style:italic;font-weight:700;color:var(--ink)}
+h3{font-weight:700}
+h4{font-weight:700;letter-spacing:.2px}
+.btn,.seg button.on,.cbar .send,#toast{color:var(--on)}
+.btn{border-radius:999px}
+.btn.alt{border-radius:999px}
+.msg.me{background:var(--vio);border-color:var(--vio);color:var(--on)}
+.pr{color:var(--vio)}
+.card,.row,.cat,.uc,.tile,.wallet,.authbox,.sheet{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card)}
+.banner{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;min-height:250px;padding:30px 18px 130px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 50% 108%,rgba(251,111,77,.55) 0,rgba(2,148,218,.35) 38%,transparent 66%),var(--bg)}
+.banner b{font-size:28px;line-height:1.15;font-style:italic;font-weight:700}
+.banner span{color:var(--mut);font-size:14px}
+.banner::after{content:"";position:absolute;left:50%;bottom:30px;width:84px;height:84px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,#fff 0,#ffe3d6 35%,#fb6f4d 78%);box-shadow:0 0 50px 24px rgba(251,111,77,.45),0 0 120px 70px rgba(2,148,218,.3)}
+.bn{border-radius:20px}
+nav{background:rgba(11,14,24,.92);backdrop-filter:blur(10px)}
+.itxt{font-style:italic}
