@@ -694,7 +694,7 @@ setInterval(()=>{
   const w=e.clientWidth,n=(Math.round(e.scrollLeft/w)+1)%banners.length;
   e.scrollTo({left:n*w,behavior:'smooth'});
 },3000);
-applyTheme(curTheme());
+try{if(localStorage.getItem('wk_theme')!==null)applyTheme(curTheme())}catch(e){}
 (function(){
   let seen;try{seen=sessionStorage.getItem('wk_intro')}catch(e){}
   if(seen){const e=$('#intro');if(e)e.remove();init();return}

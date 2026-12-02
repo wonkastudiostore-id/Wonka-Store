@@ -159,3 +159,33 @@ h4{font-weight:700;letter-spacing:.2px}
 .bn{border-radius:20px}
 nav{background:rgba(11,14,24,.92);backdrop-filter:blur(10px)}
 .itxt{font-style:italic}
+
+/* ===== Layar lebar: laptop, tablet, dan HP mendatar ===== */
+@media (min-width:760px),(orientation:landscape) and (max-height:520px){
+  body{max-width:none;margin:0;padding-left:calc(108px + env(safe-area-inset-left));padding-right:24px;padding-bottom:28px}
+  header{padding-left:0;padding-right:0}
+  header .top,header .sp,main{max-width:1100px;margin-left:auto;margin-right:auto}
+  main{padding:8px 0 24px}
+  nav{left:calc(14px + env(safe-area-inset-left));top:50%;bottom:auto;transform:translateY(-50%);width:78px;max-width:none;flex-direction:column;border-radius:28px;padding:10px 4px}
+  nav button{padding:10px 0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .cats{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .scroll .card{flex:0 0 210px;min-width:210px}
+  .bn{max-height:380px}
+  .bn img{aspect-ratio:21/7}
+  .authbox{max-width:440px;margin:0 auto}
+  .msg{max-width:min(80%,560px)}
+  .cbar{left:calc(108px + env(safe-area-inset-left));right:24px;width:auto;max-width:none;transform:none;border:1px solid var(--line);border-radius:999px;bottom:14px;padding:8px 12px}
+  .inchat{padding-left:24px}
+  .inchat .cbar{left:24px}
+  .inchat main{padding-bottom:90px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  header{padding-top:6px;padding-bottom:6px}
+  .logo{font-size:20px}
+  nav{padding:6px 4px}
+  nav button{padding:6px 0;font-size:10px}
+  nav svg{width:20px;height:20px}
+  .banner{min-height:200px}
+}
