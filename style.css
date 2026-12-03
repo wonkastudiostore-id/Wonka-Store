@@ -138,8 +138,68 @@ nav .nb{top:0;right:calc(50% - 26px)}
 .ctop img.av{width:38px;height:38px}
 .ib img.av{width:30px;height:30px}
 
-textarea{width:100%;padding:12px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:15px;resize:vertical}
-.ft{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
-.fl{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:center;margin-bottom:8px}
-.fl button{background:none;border:0;color:var(--mut);font-size:13px;padding:6px 2px}
-.fl button:hover{color:var(--cy)}
+/* ===== Tema Midnight: hitam pekat, biru listrik, oranye ===== */
+:root{--bg:#05060b;--card:#0b0e18;--line:#1c2236;--ink:#f3f5fb;--mut:#8b93ab;--vio:#fb6f4d;--cy:#0294da;--on:#14070a}
+body{background:radial-gradient(ellipse 90% 40% at 50% -8%,rgba(2,148,218,.2),transparent 70%) no-repeat fixed,var(--bg)}
+header{background:rgba(5,6,11,.88);backdrop-filter:blur(10px)}
+.logo,h3,h4,.banner b,.itxt{font-family:Georgia,"Times New Roman",serif}
+.logo{font-style:italic;font-weight:700;color:var(--ink)}
+h3{font-weight:700}
+h4{font-weight:700;letter-spacing:.2px}
+.btn,.seg button.on,.cbar .send,#toast{color:var(--on)}
+.btn{border-radius:999px}
+.btn.alt{border-radius:999px}
+.msg.me{background:var(--vio);border-color:var(--vio);color:var(--on)}
+.pr{color:var(--vio)}
+.card,.row,.cat,.uc,.tile,.wallet,.authbox,.sheet{background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--card)}
+.banner{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:8px;min-height:250px;padding:30px 18px 130px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(circle at 50% 108%,rgba(251,111,77,.55) 0,rgba(2,148,218,.35) 38%,transparent 66%),var(--bg)}
+.banner b{font-size:28px;line-height:1.15;font-style:italic;font-weight:700}
+.banner span{color:var(--mut);font-size:14px}
+.banner::after{content:"";position:absolute;left:50%;bottom:30px;width:84px;height:84px;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle,#fff 0,#ffe3d6 35%,#fb6f4d 78%);box-shadow:0 0 50px 24px rgba(251,111,77,.45),0 0 120px 70px rgba(2,148,218,.3)}
+.bn{border-radius:20px}
+nav{background:rgba(11,14,24,.92);backdrop-filter:blur(10px)}
+.itxt{font-style:italic}
+
+/* ===== Layar lebar: laptop, tablet, dan HP mendatar ===== */
+@media (min-width:760px),(orientation:landscape) and (max-height:520px){
+  body{max-width:none;margin:0;padding-left:calc(108px + env(safe-area-inset-left));padding-right:24px;padding-bottom:28px}
+  header{padding-left:0;padding-right:0}
+  header .top,header .sp,main{max-width:1100px;margin-left:auto;margin-right:auto}
+  main{padding:8px 0 24px}
+  nav{left:calc(14px + env(safe-area-inset-left));top:50%;bottom:auto;transform:translateY(-50%);width:78px;max-width:none;flex-direction:column;border-radius:28px;padding:10px 4px}
+  nav button{padding:10px 0}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+  .cats{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  .scroll .card{flex:0 0 210px;min-width:210px}
+  .bn{max-height:380px}
+  .bn img{aspect-ratio:21/7}
+  .authbox{max-width:440px;margin:0 auto}
+  .msg{max-width:min(80%,560px)}
+  .cbar{left:calc(108px + env(safe-area-inset-left));right:24px;width:auto;max-width:none;transform:none;border:1px solid var(--line);border-radius:999px;bottom:14px;padding:8px 12px}
+  .inchat{padding-left:24px}
+  .inchat .cbar{left:24px}
+  .inchat main{padding-bottom:90px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  header{padding-top:6px;padding-bottom:6px}
+  .logo{font-size:20px}
+  nav{padding:6px 4px}
+  nav button{padding:6px 0;font-size:10px}
+  nav svg{width:20px;height:20px}
+  .banner{min-height:200px}
+}
+
+/* ===== Footer dan halaman informasi ===== */
+textarea{width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;resize:vertical;min-height:200px}
+textarea:focus-visible{outline:2px solid var(--cy);outline-offset:1px}
+.hp{position:absolute;top:8px;right:8px;z-index:1}
+.doc p{margin:8px 0}
+.doc .ul{margin:6px 0 10px 18px;padding:0}
+.doc li{margin:4px 0}
+.foot{margin-top:34px;padding:22px 0 8px;border-top:1px solid var(--line)}
+.fcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin:18px 0}
+.fcols b{display:block;margin-bottom:6px;font-family:Georgia,"Times New Roman",serif}
+.fl{display:block;background:none;border:0;padding:6px 0;color:var(--mut);font-size:14px;text-align:left}
+.fl:hover{color:var(--ink)}
+.copy{text-align:center;margin-top:8px}
