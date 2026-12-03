@@ -11,6 +11,120 @@ function modal(h){$('#sheet').innerHTML='<button class="x" onclick="closeM()" ar
 function closeM(){$('#modal').classList.remove('show')}
 function go(t){tab=t;render();scrollTo(0,0)}
 
+/* ===== FOOTER + HALAMAN BANTUAN (bisa diedit admin) ===== */
+let pg={};
+const PAGES={
+faq:['Bantuan / FAQ',`# Bagaimana cara membeli?
+Pilih item atau joki, tekan beli, lalu bayar lewat gambar QR milik penjual. Setelah membayar, tekan tombol konfirmasi di halaman Transaksi.
+
+# Berapa lama pesanan diproses?
+Penjual mengecek pembayaran, lalu mengirim item atau mulai mengerjakan joki. Pantau statusnya di tab Transaksi.
+
+# Pembayaran saya belum dikonfirmasi.
+Hubungi penjual lewat tab Chat. Kalau tidak ada jawaban, laporkan masalahnya agar admin meninjau.
+
+# Pesanan bermasalah, apa yang harus dilakukan?
+Buka pesanannya di tab Transaksi dan laporkan. Admin akan meninjau lalu memutuskan pesanan selesai atau dibatalkan.
+
+# Bagaimana cara menjadi penjual?
+Hubungi admin lewat halaman Hubungi Kami.`],
+kontak:['Hubungi Kami',`Untuk pertanyaan tentang pesanan, hubungi penjual lewat tab Chat.
+
+Untuk masalah dengan penjual atau pembayaran, buka pesanan di tab Transaksi lalu laporkan masalahnya. Admin akan meninjau.
+
+Untuk hal lain, hubungi admin Whale Store. (Admin: tekan ikon pensil untuk menambahkan nomor WhatsApp atau email di sini.)`],
+syarat:['Syarat dan Ketentuan',`# Penggunaan
+Dengan memakai Whale Store, kamu setuju dengan aturan ini. Gunakan akun dengan jujur dan jangan membagikan password kepada siapa pun.
+
+# Pembelian
+Harga, stok, dan deskripsi ditentukan oleh penjual. Pesanan dianggap sah setelah pembayaran dikonfirmasi oleh penjual.
+
+# Pembayaran
+Pembayaran dilakukan langsung ke penjual lewat gambar QR yang mereka unggah. Whale Store tidak menyimpan uangmu. Pastikan nominal dan tujuan pembayaran benar sebelum mengirim.
+
+# Larangan
+Dilarang menipu, menjual barang ilegal, memakai akun orang lain, atau mengunggah konten dewasa dan melanggar hukum.
+
+# Sanksi
+Akun yang melanggar bisa diblokir atau dihapus oleh admin.
+
+# Perubahan aturan
+Aturan ini bisa diperbarui sewaktu-waktu.`],
+privasi:['Kebijakan Privasi',`# Data yang kami simpan
+Email, nama, foto profil, riwayat pesanan, isi chat, dan ulasan yang kamu buat.
+
+# Untuk apa
+Data dipakai untuk menjalankan akun, memproses pesanan, menghubungkan pembeli dengan penjual, dan menjaga keamanan.
+
+# Di mana disimpan
+Data disimpan di layanan Supabase. Password dikelola oleh sistem login dan tidak dapat dibaca oleh admin.
+
+# Siapa yang bisa melihat
+Penjual dapat melihat data pesanan yang berkaitan dengannya. Admin dapat meninjau pesanan saat ada laporan masalah.
+
+# Gambar yang kamu unggah
+Foto profil dan gambar chat disimpan di penyimpanan yang dapat diakses lewat link. Jangan mengunggah gambar yang berisi data pribadi seperti KTP atau kartu bank.
+
+# Hapus data
+Untuk menghapus akunmu, hubungi admin lewat halaman Hubungi Kami.`],
+refund:['Kebijakan Refund',`# Prinsip dasar
+Pembayaran dilakukan langsung ke penjual, jadi pengembalian dana diurus bersama penjual.
+
+# Kapan bisa dikembalikan
+Jika item tidak dikirim, tidak sesuai deskripsi, atau joki tidak dikerjakan sesuai kesepakatan.
+
+# Kapan tidak bisa
+Jika pembeli salah memasukkan data akun atau salah memilih item, dan penjual sudah memenuhi pesanan sesuai deskripsi.
+
+# Jika tidak ada kesepakatan
+Laporkan pesanan di tab Transaksi. Admin meninjau bukti dari kedua pihak lalu memutuskan pesanan selesai atau dibatalkan.
+
+# Syarat khusus joki
+Beberapa joki punya syarat dan kebijakan refund sendiri. Bacalah di halaman item sebelum membeli.`],
+tentang:['Tentang Kami',`Whale Store adalah toko item game dan jasa joki. Pembeli dan penjual bertemu di satu tempat, dengan pembayaran langsung ke penjual dan pesanan yang bisa dipantau.
+
+(Admin: tekan ikon pensil untuk menulis cerita tentang tokomu di sini.)`]
+};
+const FL=[['faq','Bantuan'],['kontak','Hubungi Kami'],['syarat','Syarat dan Ketentuan'],['privasi','Kebijakan Privasi'],['refund','Kebijakan Refund'],['tentang','Tentang Kami']];
+function footH(){
+  if(tab=='chat'&&chatTo)return '';
+  return `<footer class="ft"><div class="fl">${FL.map(x=>`<button onclick="openPage('${x[0]}')">${x[1]}</button>`).join('')}</div><small>© ${new Date().getFullYear()} Whale Store</small></footer>`;
+}
+const pgText=k=>pg['page_'+k]??PAGES[k][1];
+function fmt(t){
+  let o='',buf=[];
+  const fl=()=>{if(buf.length)o+=`<p style="margin:8px 0">${buf.map(esc).join('<br>')}</p>`;buf=[]};
+  for(const l of String(t||'').split('\n')){
+    if(l.startsWith('# ')){fl();o+=`<h4>${esc(l.slice(2))}</h4>`}
+    else if(!l.trim())fl();
+    else buf.push(l);
+  }
+  fl();return o;
+}
+function openPage(k){
+  if(!PAGES[k])return;
+  const adm=prof&&prof.role=='admin';
+  modal(`<div class="nm"><h3>${esc(PAGES[k][0])}</h3>${adm?`<button class="ic" onclick="editPage('${k}')" aria-label="Edit halaman">${PEN}</button>`:''}</div>${fmt(pgText(k))}`);
+}
+function editPage(k){
+  if(!PAGES[k]||!(prof&&prof.role=='admin'))return;
+  modal(`<h3>Edit: ${esc(PAGES[k][0])}</h3><small>Awali baris dengan # untuk judul. Baris kosong memisahkan paragraf.</small><textarea id="pgt" rows="14" maxlength="8000">${esc(pgText(k))}</textarea><button class="btn" onclick="savePage('${k}')">Simpan</button><button class="btn alt" onclick="openPage('${k}')">Batal</button><button class="btn" style="background:#b3261e;color:#fff" onclick="resetPage('${k}')">Kembalikan teks bawaan</button>`);
+}
+async function savePage(k){
+  if(!PAGES[k])return;
+  const v=$('#pgt').value.slice(0,8000);
+  const{error}=await SB.from('settings').upsert({key:'page_'+k,value:v});
+  if(error)return toast(error.message);
+  pg['page_'+k]=v;toast('Tersimpan');openPage(k);
+}
+async function resetPage(k){
+  if(!PAGES[k]||!confirm('Kembalikan ke teks bawaan? Tulisan yang kamu ubah akan hilang.'))return;
+  const{error}=await SB.from('settings').delete().eq('key','page_'+k);
+  if(error)return toast(error.message);
+  delete pg['page_'+k];toast('Dikembalikan');openPage(k);
+}
+/* ===== AKHIR FOOTER ===== */
+
 async function setUser(u){
   me=u||null;prof=null;
   if(me){const{data}=await SB.from('profiles').select('*').eq('id',me.id).single();prof=data}
@@ -29,6 +143,7 @@ async function load(){
   ]);
   if(c.error||p.error)toast('Gagal memuat data');
   cats=c.data||[];prods=p.data||[];banners=b.data||[];
+  try{const r=await SB.from('settings').select('key,value').like('key','page_%');pg=Object.fromEntries((r.data||[]).filter(x=>x.key.startsWith('page_')).map(x=>[x.key,x.value]))}catch(e){}
   sellers=Object.fromEntries((si.data||[]).map(x=>[x.id,x]));
   ratings=Object.fromEntries((rt.data||[]).map(x=>[x.seller_id,x]));
   prating=Object.fromEntries((pr.data||[]).map(x=>[x.product_id,x]));
@@ -48,7 +163,7 @@ async function render(){
   const sb=$('#sbtn');if(sb)sb.style.display=tab=='home'?'':'none';
   if(tab!='home')$('#sp').classList.remove('open');
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==tab));
-  $('#main').innerHTML=await({home,chat:chatV,transaksi:trx,akun}[tab])();
+  $('#main').innerHTML=await({home,chat:chatV,transaksi:trx,akun}[tab])()+footH();
 }
 
 const sec=(t,h)=>`<h4>${t}</h4>${h}`;
@@ -62,7 +177,7 @@ const card=p=>`<div class="card" onclick="openP(${p.id})"><img src="${esc(safeUr
 const empty=t=>`<p class="mut">${t}</p>`;
 
 function bannerH(){
-  if(!banners.length)return `<div class="banner"><b>Item game dan joki,<br>aman dan transparan.</b><span>Pantau progres dan bukti langsung di web.</span></div>`;
+  if(!banners.length)return `<div class="banner"><b>Tiket emas minggu ini</b><span>Diskon dan event terbaru tampil di sini.</span></div>`;
   return `<div class="bn">${banners.map(b=>`<img src="${esc(safeUrl(b.image_url))}" alt="Banner promo">`).join('')}</div>`;
 }
 function home(){
@@ -568,7 +683,7 @@ function chQty(d){
   if(n)n.textContent=bq.n;
   if(t)t.textContent='Total '+rp(fp(p)*bq.n)+(bq.n>1?' ('+bq.n+' x '+rp(fp(p))+')':'');
 }
-const THEMES=[['Midnight (bawaan)','#fb6f4d','#0294da'],['Ungu','#7c5cff','#22d3ee'],['Samudra','#2563eb','#38bdf8'],['Hijau','#16a34a','#4ade80'],['Mawar','#db2777','#f9a8d4'],['Oranye','#ea580c','#fbbf24'],['Lembut','#52607a','#9fb3d1']];
+const THEMES=[['Ungu (bawaan)','#7c5cff','#22d3ee'],['Samudra','#2563eb','#38bdf8'],['Hijau','#16a34a','#4ade80'],['Mawar','#db2777','#f9a8d4'],['Oranye','#ea580c','#fbbf24'],['Lembut','#52607a','#9fb3d1']];
 function applyTheme(i){const t=THEMES[i]||THEMES[0],r=document.documentElement.style;r.setProperty('--vio',t[1]);r.setProperty('--cy',t[2])}
 function curTheme(){try{return +(localStorage.getItem('wk_theme')||0)}catch(e){return 0}}
 function setTheme(i){try{localStorage.setItem('wk_theme',i)}catch(e){}applyTheme(i);openMenu()}
@@ -694,7 +809,7 @@ setInterval(()=>{
   const w=e.clientWidth,n=(Math.round(e.scrollLeft/w)+1)%banners.length;
   e.scrollTo({left:n*w,behavior:'smooth'});
 },3000);
-try{if(localStorage.getItem('wk_theme')!==null)applyTheme(curTheme())}catch(e){}
+applyTheme(curTheme());
 (function(){
   let seen;try{seen=sessionStorage.getItem('wk_intro')}catch(e){}
   if(seen){const e=$('#intro');if(e)e.remove();init();return}
