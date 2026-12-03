@@ -1,0 +1,6 @@
+/* Perbaikan kecil (dipisah dari style.css agar tidak menimpa tema) */
+/* Tombol pensil di popup halaman tidak lagi menumpuk dengan tombol tutup (X) */
+.sheet .urow>h3+.ic{margin-right:40px}
+/* Tombol kembali dan keluar kategori */
+.crow{display:flex;gap:8px}
+.crow .btn{flex:1;margin:6px 0}

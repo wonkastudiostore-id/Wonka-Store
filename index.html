@@ -12,6 +12,7 @@
 <script src="supabase.min.js"></script>
 <script>if(!window.supabase)document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>')</script>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="fix.css">
 </head>
 <body>
 <div id="intro" hidden>
@@ -40,6 +41,7 @@
 <div id="modal" onclick="if(event.target==this)closeM()"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
 <script src="app.js"></script>
+<script src="fix.js"></script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))</script>
 </body>
 </html>
