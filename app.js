@@ -1,4 +1,4 @@
-const SB=supabase.createClient('https://ynchtzndogltyziitrqv.supabase.co','sb_publishable_30G6TknbWIajO8ewUpkAaw_DiRbErX1');
+const SB=supabase.createClient('https://ynchtzndogltyziitrqv.supabase.co','sb_publishable_30G6TknbWIajO8ewUpkAaw_DiRbErX1',{global:{fetch:(u,o={})=>fetch(u,o.signal?o:{...o,signal:AbortSignal.timeout(15000)})}});
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SU='https://ynchtzndogltyziitrqv.supabase.co/storage/v1/object/public/images/';
@@ -735,5 +735,7 @@ try{if(localStorage.getItem('wk_theme')!==null)applyTheme(curTheme())}catch(e){}
   if(seen){const e=$('#intro');if(e)e.remove();init();return}
   $('#intro').hidden=false;
   const wait=new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?200:2600));
-  Promise.all([init(),wait]).then(showIntroBtns);
+  const done=()=>{if(!window._ib){window._ib=1;showIntroBtns()}};
+  Promise.all([init().catch(()=>{}),wait]).then(done);
+  setTimeout(done,7000);
 })();
