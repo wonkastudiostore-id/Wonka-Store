@@ -1,6 +1,6 @@
-/* Animasi Whale Store. Dimuat setelah app.js dan fix.js.
+/* Animasi Whale Store, versi 2. Dimuat setelah app.js dan fix.js.
    Hanya menambah gerakan: tidak mengubah data, isi halaman, atau perubahan yang dibuat lewat ikon pensil admin.
-   Kalau "kurangi gerakan" menyala di HP, semua gerakan di file ini dimatikan. */
+   Kalau "Hapus animasi" atau "Kurangi gerakan" menyala di HP, semua gerakan di file ini dimatikan. */
 (function(){
   const RM=matchMedia('(prefers-reduced-motion: reduce)');
   const reduced=()=>RM.matches;
@@ -11,16 +11,27 @@
   const modalEl=document.getElementById('modal');
   const ITEMS='.card,.cat,.row';
   const tryDo=f=>{try{f()}catch(e){}};
+  const inView=r=>r.bottom>-60&&r.top<innerHeight+60&&r.right>-20&&r.left<innerWidth+20;
+  const whenIntroGone=cb=>{
+    if(!document.getElementById('intro'))return cb();
+    let n=0;
+    const t=setInterval(()=>{if(!document.getElementById('intro')||++n>120){clearInterval(t);cb()}},120);
+  };
+  const mark=(el,cls,i)=>{
+    el.style.setProperty('--i',i);
+    el.classList.add(cls);
+    el.addEventListener('animationend',()=>{el.classList.remove('mo-in','mo-new');el.style.removeProperty('--i')},{once:true});
+  };
 
-  /* 1) Stagger: kartu muncul berurutan saat pindah halaman atau kategori.
-     2) Layout animation: saat filter atau pencarian berubah, kartu yang tersisa bergeser mulus. */
+  /* 1) Stagger: kartu dan baris muncul berurutan saat pindah halaman, kategori, atau filter transaksi.
+     2) Layout animation: saat pencarian berubah, kartu yang tersisa bergeser mulus. */
   tryDo(()=>{
     if(!main||typeof render!=='function')return;
     let lastKey=null;
     const viewKey=()=>{
       const t=typeof tab==='undefined'?'':tab;
       if(t==='home')return 'home|'+(typeof cat==='undefined'?'':cat);
-      if(t==='transaksi')return 'transaksi|'+(typeof tk==='undefined'?'':tk)+'|'+(typeof jid==='undefined'||!jid?'':jid);
+      if(t==='transaksi')return 'transaksi|'+(typeof tk==='undefined'?'':tk)+'|'+(typeof tf==='undefined'?'':tf)+'|'+(typeof jid==='undefined'||!jid?'':jid);
       if(t==='chat')return 'chat|'+(typeof chatTo==='undefined'||!chatTo?'':chatTo.b+'-'+chatTo.s);
       return t;
     };
@@ -36,15 +47,25 @@
       });
       return m;
     };
+    const stagger=()=>{
+      const els=[...main.querySelectorAll(ITEMS)].filter(el=>!el.classList.contains('mo-in'));
+      const rects=els.map(el=>el.getBoundingClientRect());
+      let n=0;
+      els.forEach((el,i)=>{
+        if(n>=12||!inView(rects[i]))return;
+        mark(el,'mo-in',n++);
+      });
+    };
     const play=old=>{
       const key=viewKey(),same=key===lastKey;
       lastKey=key;
       if(reduced())return;
+      if(!same){whenIntroGone(()=>tryDo(stagger));return}
       const sx=scrollX,sy=scrollY;
       const list=[...main.querySelectorAll(ITEMS)].map(el=>{
         const k=el.getAttribute('onclick');
-        const o=same&&k?old.get(k):null;
-        return{el,o,r:o?el.getBoundingClientRect():null};
+        const o=k?old.get(k):null;
+        return{el,o,r:el.getBoundingClientRect()};
       });
       let n=0;
       list.forEach(({el,o,r})=>{
@@ -53,9 +74,7 @@
           if((Math.abs(dx)>1||Math.abs(dy)>1)&&can(el))el.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:400,easing:EASE});
           return;
         }
-        el.style.setProperty('--i',n++);
-        el.classList.add(same?'mo-new':'mo-in');
-        el.addEventListener('animationend',()=>{el.classList.remove('mo-in','mo-new');el.style.removeProperty('--i')},{once:true});
+        if(n<8&&inView(r))mark(el,'mo-new',n++);
       });
     };
     const r0=render;
@@ -186,5 +205,51 @@
       }
       return m0(h);
     };
+  });
+
+  /* 7) Toast: pesan kecil muncul membal dari bawah dan turun pelan saat hilang. */
+  tryDo(()=>{
+    const el=document.getElementById('toast');
+    if(!el||typeof toast!=='function')return;
+    const t0=toast;
+    let tm=null,out=null;
+    toast=function(){
+      const r=t0.apply(this,arguments);
+      if(reduced()||!can(el))return r;
+      clearTimeout(tm);
+      if(out)out.cancel();
+      el.animate([
+        {opacity:0,transform:'translateX(-50%) translateY(18px) scale(.9)'},
+        {opacity:1,transform:'translateX(-50%)'}
+      ],{duration:380,easing:EASE});
+      tm=setTimeout(()=>{
+        out=el.animate([{opacity:1},{opacity:0,transform:'translateX(-50%) translateY(14px)'}],{duration:230,easing:'ease-in'});
+      },2760);
+      return r;
+    };
+  });
+
+  /* 8) Morph menu bawah: penanda aktif meluncur dan berubah ukuran mengikuti tab yang dipilih. */
+  tryDo(()=>{
+    const nav=document.querySelector('nav');
+    if(!nav)return;
+    const pill=document.createElement('i');
+    pill.className='mo-pill';
+    pill.setAttribute('aria-hidden','true');
+    nav.insertBefore(pill,nav.firstChild);
+    let placed=false;
+    const place=()=>{
+      const b=nav.querySelector('button.on');
+      if(!b||!b.offsetWidth){pill.style.opacity='0';return}
+      pill.style.opacity='';
+      pill.style.width=b.offsetWidth+'px';
+      pill.style.height=b.offsetHeight+'px';
+      pill.style.transform='translate('+b.offsetLeft+'px,'+b.offsetTop+'px)';
+      if(!placed){placed=true;requestAnimationFrame(()=>pill.classList.add('go'))}
+    };
+    new MutationObserver(place).observe(nav,{subtree:true,attributes:true,attributeFilter:['class']});
+    if(typeof ResizeObserver==='function')new ResizeObserver(place).observe(nav);
+    addEventListener('resize',place);
+    place();
   });
 })();
