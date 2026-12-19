@@ -1,0 +1,25 @@
+{
+  // Nama harus sama dengan Worker yang sudah ada di Cloudflare
+  "name": "wonka-store",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-16",
+
+  "assets": {
+    // Situs statis ada di root repo, jadi file non-situs diabaikan lewat .assetsignore
+    "directory": "./",
+    "binding": "ASSETS",
+    // Hanya /api/* yang dijalankan lewat Worker. Halaman lain tetap seperti sekarang.
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Variabel biasa (bukan rahasia). Ganti PAYPAL_ENV ke "live" kalau sudah siap terima uang sungguhan.
+  "vars": {
+    "SUPABASE_URL": "https://ynchtzndogltyziitrqv.supabase.co",
+    "PAYPAL_ENV": "sandbox"
+  },
+
+  "observability": { "enabled": true }
+
+  // Secret diisi di dashboard Cloudflare (Settings > Variables and Secrets), bukan di file ini:
+  //   SUPABASE_SERVICE_ROLE_KEY, PAYPAL_CLIENT_ID, PAYPAL_SECRET
+}
