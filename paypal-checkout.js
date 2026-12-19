@@ -5,7 +5,7 @@
   // Isi dengan Client ID PayPal (BUKAN Secret). Client ID memang boleh terlihat di browser.
   // Saat uji coba pakai Client ID Sandbox. Saat siap terima uang sungguhan, ganti ke Client ID Live
   // dan ubah PAYPAL_ENV di wrangler.jsonc menjadi "live".
-  const CLIENT_ID='ISI_CLIENT_ID_SANDBOX_PAYPAL';
+  const CLIENT_ID='AdJJTYN5TwVVs8DiwCp-TcLaMOfxOXFNJsdHoQVAM0AMLzej5eSNCk8T91_Jm2F-9twEI7X00Oh3WqoA';
 
   if(typeof payPop!=='function'||typeof renderPaypalButton!=='function')return;
   let sdk=null;
