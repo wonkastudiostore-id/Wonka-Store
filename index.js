@@ -87,6 +87,26 @@ async function paypalPost(env, path, token, body, extraHeaders = {}) {
   return { ok: res.ok, status: res.status, data };
 }
 
+// ---------- Kurs USD -> Rupiah ----------
+// Ambil kurs terbaru (Rupiah per 1 USD). Kembalikan null kalau gagal atau angkanya tidak masuk akal.
+// Sumber: open.er-api.com (tanpa kunci API, diperbarui sekali sehari, wajib atribusi
+// ke exchangerate-api.com di situs).
+async function liveRate() {
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/USD', {
+      cf: { cacheTtl: 21600, cacheEverything: true }, // simpan 6 jam kalau didukung
+    });
+    const data = await res.json();
+    const idr = Number(data && data.rates && data.rates.IDR);
+    // batas wajar supaya data rusak tidak membuat pembeli tertagih salah
+    if (res.ok && data.result === 'success' && idr >= 1000 && idr <= 100000) return idr;
+    console.error('Kurs live tidak valid:', res.status, JSON.stringify(data).slice(0, 200));
+  } catch (err) {
+    console.error('Kurs live gagal diambil:', err);
+  }
+  return null;
+}
+
 // ---------- POST /api/paypal-create ----------
 // Harga dihitung dari DATABASE, bukan dari browser.
 async function createOrder(request, env) {
@@ -116,15 +136,28 @@ async function createOrder(request, env) {
   );
   if (paid && paid.length) return reply(409, { error: 'Pesanan ini sudah dibayar' });
 
-  // Kurs: Rupiah per 1 USD, disimpan di tabel settings (key 'usd_rate')
-  const rateRows = await sb(env, 'settings?key=eq.usd_rate&select=value');
-  const rate = Number(rateRows && rateRows[0] && rateRows[0].value);
+  // Kurs otomatis (live). Tabel settings hanya dipakai untuk:
+  //   usd_rate           = kurs cadangan kalau layanan kurs sedang gangguan (opsional)
+  //   usd_margin_percent = tambahan persen di harga USD untuk menutup biaya PayPal (opsional, maks 20)
+  const settingRows = await sb(
+    env,
+    'settings?key=in.(usd_rate,usd_margin_percent)&select=key,value'
+  );
+  const setting = (k) => {
+    const r = (settingRows || []).find((x) => x.key === k);
+    return r ? Number(r.value) : NaN;
+  };
+
+  const rate = (await liveRate()) || setting('usd_rate');
   if (!(rate > 0)) {
-    console.error("Setting 'usd_rate' belum diisi");
-    return reply(500, { error: 'Kurs belum diatur' });
+    console.error('Kurs live gagal dan setting usd_rate cadangan belum diisi');
+    return reply(500, { error: 'Kurs sedang tidak tersedia, coba lagi nanti' });
   }
 
-  const usd = Math.round((order.amount / rate) * 100) / 100;
+  const margin = Math.min(Math.max(setting('usd_margin_percent') || 0, 0), 20);
+  const effectiveRate = rate / (1 + margin / 100); // kurs lebih rendah = harga USD sedikit lebih tinggi
+
+  const usd = Math.round((order.amount / effectiveRate) * 100) / 100;
   if (usd < 0.01) return reply(400, { error: 'Total terlalu kecil untuk PayPal' });
 
   const token = await paypalToken(env);
@@ -158,7 +191,7 @@ async function createOrder(request, env) {
       paypal_order_id: pp.data.id,
       amount_idr: order.amount,
       amount_usd: usd.toFixed(2),
-      rate,
+      rate: effectiveRate,
     },
   });
 
