@@ -258,7 +258,9 @@ async function captureOrder(request, env) {
         capture.amount &&
         capture.amount.currency_code === 'USD' &&
         Number(capture.amount.value) === Number(pay.amount_usd);
-      if (!okAmount || unit.custom_id !== String(pay.order_id)) {
+      // PayPal menaruh custom_id di dalam data capture (bukan di level unit)
+      const customId = capture.custom_id || unit.custom_id;
+      if (!okAmount || customId !== String(pay.order_id)) {
         console.error('Verifikasi gagal:', JSON.stringify({ capture, pay }));
         return reply(409, { error: 'Verifikasi pembayaran gagal, hubungi admin' });
       }
