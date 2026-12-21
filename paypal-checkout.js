@@ -40,6 +40,7 @@
           },
           onSuccess:async()=>{
             try{await load();if(typeof setUser==='function')await setUser(me)}catch(e){}
+            if(typeof showPaySuccess==='function'){showPaySuccess(o);return}
             closeM();
             toast('Pembayaran berhasil, pesananmu sudah lunas');
             go('transaksi');

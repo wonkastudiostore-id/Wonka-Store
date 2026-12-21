@@ -1,0 +1,29 @@
+/* Halaman bayar penuh (gaya Shopee). File terpisah agar tidak menimpa tema (style.css). */
+#modal.paypage{background:var(--bg);padding:0;align-items:stretch;justify-content:stretch}
+#modal.paypage .sheet{max-width:none;width:100%;height:100%;max-height:none;border:0;border-radius:0;padding:0 0 32px;background:var(--bg);overflow-y:auto;animation:pp-slide .3s ease-out}
+#modal.paypage .sheet>.x{display:none}
+@keyframes pp-slide{from{opacity:0;transform:translateY(24px)}}
+
+.pp-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
+.pp-top b{font-size:17px}
+.pp-back{background:none;border:0;color:var(--ink);font-size:30px;line-height:1;padding:0 10px 4px}
+.pp-body{max-width:480px;margin:0 auto;padding:16px}
+.pp-body>h3{display:none}
+.pp-sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.pp-name{font-weight:600;margin-bottom:2px}
+.pp-meta{color:var(--mut);font-size:13px}
+.pp-lbl{color:var(--mut);font-size:13px}
+.pp-body .pr{font-size:30px;margin:2px 0 14px}
+.pp-or{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--mut);font-size:13px}
+.pp-or:before,.pp-or:after{content:"";flex:1;height:1px;background:var(--line)}
+
+.pp-ok{text-align:center;padding:36px 8px 24px}
+.pp-ok h2{margin:6px 0 6px}
+.pp-stat{margin:10px 0 0;color:var(--cy);font-weight:600}
+.pp-check{width:88px;height:88px;border-radius:50%;background:var(--cy);color:#04121a;display:grid;place-items:center;font-size:46px;font-weight:700;margin:0 auto 18px;animation:pp-pop .6s var(--mo-spring,cubic-bezier(.34,1.45,.64,1))}
+@keyframes pp-pop{from{transform:scale(.3);opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  #modal.paypage .sheet{animation:none}
+  .pp-check{animation:none}
+}
