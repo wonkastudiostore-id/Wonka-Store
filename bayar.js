@@ -21,16 +21,34 @@
     try{build(p||{},o||{})}catch(e){}
   };
 
+  /* Ringkasan: nama, deskripsi, jumlah, harga (dengan diskon bila ada). Harga total ada di bawahnya. */
+  function summaryHTML(p,o){
+    const pr=(typeof prods!=='undefined'&&prods.find(x=>x.id==o.product_id))||(p&&p.price!=null?p:null)||{};
+    const name=pr.name||p.name||(o.products&&o.products.name)||'Pesanan';
+    const qty=Number(o.qty)||1;
+    const unit=o.amount&&qty?Math.round(o.amount/qty):null;
+    const d=Number(pr.discount_percent)||0;
+    const showDisc=d>0&&pr.price&&unit!=null&&Math.round(pr.price*(100-d)/100)===unit;
+    const rows=[['Jumlah',String(qty)]];
+    if(showDisc){
+      rows.push(['Harga','<s>'+rp(pr.price)+'</s> <span class="pp-disc">−'+d+'%</span>']);
+      rows.push(['Harga setelah diskon',rp(unit)]);
+    }else if(unit!=null){
+      rows.push(['Harga',rp(unit)]);
+    }
+    return '<div class="pp-sum"><div class="pp-name">'+E(name)+'</div>'+
+      (pr.description?'<div class="pp-desc">'+E(pr.description)+'</div>':'')+
+      '<div class="pp-rows">'+rows.map(r=>'<div><span>'+r[0]+'</span><b>'+r[1]+'</b></div>').join('')+'</div></div>';
+  }
+
   function build(p,o){
     const kids=[...S.children].filter(el=>!el.classList.contains('x'));
     const body=document.createElement('div');
     body.className='pp-body';
     kids.forEach(k=>body.appendChild(k));
-    const nm=p.name||(o.products&&o.products.name)||'';
-    const sum='<div class="pp-sum">'+(nm?'<div class="pp-name">'+E(nm)+'</div>':'')+
-      '<div class="pp-meta">Pesanan #'+E(o.id)+' · Jumlah '+E(o.qty||1)+'</div></div>';
+    const sum=summaryHTML(p,o);
     const pr=body.querySelector('.pr');
-    if(pr)pr.insertAdjacentHTML('beforebegin',sum+'<div class="pp-lbl">Total pembayaran</div>');
+    if(pr)pr.insertAdjacentHTML('beforebegin',sum+'<div class="pp-lbl">Harga total</div>');
     else body.insertAdjacentHTML('afterbegin',sum);
     const hasPP=!!body.querySelector('#ppbox');
     const anchor=body.querySelector('#ppnote')||pr;
@@ -51,7 +69,7 @@
     const stt=(typeof ST!=='undefined'&&ST[f.status])||'';
     const sid=f.seller_id||o.seller_id||'';
     body.innerHTML='<div class="pp-ok"><div class="pp-check">✓</div><h2>Pembayaran berhasil</h2>'+
-      '<p class="pp-meta">Pesanan #'+E(o.id)+(nm?' · '+E(nm):'')+' sudah lunas.</p>'+
+      '<p class="pp-meta">'+(nm?E(nm)+' ':'Pesananmu ')+'sudah lunas.</p>'+
       (stt?'<p class="pp-stat">Status: '+E(stt)+'</p>':'')+'</div>'+
       '<button class="btn" onclick="closeM();go(\'transaksi\')">Lihat pesanan</button>'+
       '<button class="btn alt" onclick="closeM();go(\'home\')">Lanjut belanja</button>'+
@@ -72,4 +90,23 @@
     if(skip){skip=false;return}
     if(pushed&&M.classList.contains('paypage')){pushed=false;closeM()}
   });
+
+  /* Footer (FAQ, Kebijakan, Toko) di semua tab menu bawah, bukan hanya Home.
+     Tidak muncul di dalam ruang chat karena menu bawahnya juga disembunyikan di sana. */
+  tryFooter();
+  function tryFooter(){
+    if(typeof render!=='function'||typeof footerH!=='function')return;
+    const r0=render;
+    render=function(){
+      const p=r0.apply(this,arguments);
+      Promise.resolve(p).then(()=>{try{addFooter()}catch(e){}},()=>{});
+      return p;
+    };
+  }
+  function addFooter(){
+    const m=document.getElementById('main');
+    if(!m||m.querySelector('.foot'))return;
+    if(typeof tab!=='undefined'&&tab==='chat'&&typeof chatTo!=='undefined'&&chatTo)return;
+    m.insertAdjacentHTML('beforeend',footerH());
+  }
 })();

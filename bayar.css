@@ -13,6 +13,12 @@
 .pp-name{font-weight:600;margin-bottom:2px}
 .pp-meta{color:var(--mut);font-size:13px}
 .pp-lbl{color:var(--mut);font-size:13px}
+.pp-desc{color:var(--mut);font-size:13px;margin:6px 0 4px;white-space:pre-wrap;max-height:130px;overflow:auto}
+.pp-rows{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.pp-rows>div{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:14px}
+.pp-rows>div span{color:var(--mut)}
+.pp-rows b{font-weight:500;text-align:right}
+.pp-disc{color:var(--cy);font-size:12px}
 .pp-body .pr{font-size:30px;margin:2px 0 14px}
 .pp-or{display:flex;align-items:center;gap:10px;margin:18px 0 12px;color:var(--mut);font-size:13px}
 .pp-or:before,.pp-or:after{content:"";flex:1;height:1px;background:var(--line)}
