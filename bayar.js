@@ -109,4 +109,25 @@
     if(typeof tab!=='undefined'&&tab==='chat'&&typeof chatTo!=='undefined'&&chatTo)return;
     m.insertAdjacentHTML('beforeend',footerH());
   }
+
+  /* Deskripsi item: baris baru dan spasi tetap terjaga.
+     Kolom deskripsi di form tambah dan ubah item aslinya input satu baris, yang membuang baris baru
+     saat disimpan. Di sini diganti kolom beberapa baris (textarea) dengan id yang sama,
+     jadi kode simpan di app.js tetap bekerja tanpa diubah. */
+  function upgradeDesc(){
+    ['pd','edd'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(!el||el.tagName!=='INPUT')return;
+      const t=document.createElement('textarea');
+      t.id=id;
+      t.rows=8;
+      t.maxLength=5000;
+      t.placeholder=el.placeholder||'Deskripsi';
+      t.value=el.getAttribute('value')||'';
+      el.replaceWith(t);
+    });
+  }
+  new MutationObserver(()=>{try{upgradeDesc()}catch(e){}}).observe(document.body,{childList:true,subtree:true});
+  upgradeDesc();
 })();
+

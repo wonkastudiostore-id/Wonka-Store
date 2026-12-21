@@ -1,4 +1,8 @@
 /* Halaman bayar penuh (gaya Shopee). File terpisah agar tidak menimpa tema (style.css). */
+
+/* Deskripsi item di popup detail: baris baru dan spasi dipertahankan */
+.sheet p[style="margin:10px 0"]{white-space:pre-wrap;overflow-wrap:anywhere}
+
 #modal.paypage{background:var(--bg);padding:0;align-items:stretch;justify-content:stretch}
 #modal.paypage .sheet{max-width:none;width:100%;height:100%;max-height:none;border:0;border-radius:0;padding:0 0 32px;background:var(--bg);overflow-y:auto;animation:pp-slide .3s ease-out}
 #modal.paypage .sheet>.x{display:none}
